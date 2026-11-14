@@ -1,5 +1,6 @@
 @startuml sequence-create-deadline
-' Диаграмма последовательности «Создание дедлайна» (UC-03), рисунок images/sequence-create-deadline.png
+' Диаграмма последовательности «Создание дедлайна» (UC-03): текстовое описание листа А3
+' sequence-create-deadline.drawio (изображение — images/sequence-create-deadline.png)
 ' Участники — элементы модулей web, deadline и escalation (SDD 002-modules)
 autonumber
 actor "Студент" as S
@@ -49,6 +50,6 @@ DS -> R : findById(id)
 R --> DS : deadline
 DS -->x C : DueDateLockedException
 deactivate DS
-C --> S : 409 «Срок изменяется только запросом переноса»
+C --> S : 409 Conflict — срок не изменён
 deactivate C
 @enduml

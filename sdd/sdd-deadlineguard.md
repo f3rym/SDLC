@@ -2,13 +2,13 @@
 
 Для DeadlineGuard — веб-приложения «Трекер дедлайнов для студентов»
 
-Версия 0.3
+Версия 0.4
 
 Подготовил Драко М. Д., гр. 450501
 
 БГУИР, факультет КСиС, кафедра ЭВМ
 
-09.11.2026
+14.11.2026
 
 ## Оглавление
 
@@ -34,6 +34,7 @@
 | Драко М. Д. | 21.10.2026 | Первая редакция по SRS 0.2: модули, данные, доставка напоминаний, развёртывание, ADR-0001…0004 | 0.1 |
 | Драко М. Д. | 24.10.2026 | По итогам согласования плана: Telegram через long polling (ADR-0005), контрольные точки (REQ-FUNC-018) в модели данных и алгоритме эскалации, импорт только .ics, сводка группы исключена из 1.0 | 0.2 |
 | Драко М. Д. | 09.11.2026 | Модель динамического поведения на UML (ЛР5): представления 012–015, UML-автомат дедлайна в 007, уточнение условия «Эскалация» в 006, ADR-0006, приложение В | 0.3 |
+| Драко М. Д. | 14.11.2026 | Диаграммы активности оформлены символами ГОСТ 19.701-90; диаграмма последовательности «Создание дедлайна» вынесена на лист А3 с основной надписью; автомат напоминания (015) и последовательность переноса срока исключены | 0.4 |
 
 ---
 
@@ -121,7 +122,7 @@ pull request и отражаются в «Истории изменений».
 ### 2.2 Выбранные точки зрения {#22-selected-viewpoints}
 
 Язык структурных представлений — SysML v2 (текстовая нотация в `sdd/models`, графическая — PNG), поведенческих
-(012–015 и UML-автомат в 007) — UML 2.5 в PlantUML (`uml/models`, ADR-0006); дополнительно таблицы и псевдокод.
+(012–014 и UML-автомат в 007) — UML 2.5 в PlantUML (`uml/models`, ADR-0006); дополнительно таблицы и псевдокод.
 Термины модели — `uml/glossary.md`, бизнес-правила `BR-NN` — `uml/supplementary-specification.md`.
 
 #### 2.2.1 Контекст {#221-context}
@@ -163,8 +164,8 @@ pull request и отражаются в «Истории изменений».
 #### 2.2.9 Взаимодействие {#229-interaction}
 
 Используется: **005-reminder-delivery** — последовательность «пересчёт уровня → outbox → доставка» со «счастливым
-путём» и путями отказа; **013-create-deadline** и **014-postponement** — диаграммы последовательности UML
-создания дедлайна и переноса срока.
+путём» и путями отказа; **013-create-deadline** — диаграмма последовательности UML создания дедлайна
+(лист А3).
 
 #### 2.2.10 Алгоритм {#2210-algorithm}
 
@@ -174,7 +175,7 @@ pull request и отражаются в «Истории изменений».
 #### 2.2.11 Динамика состояний {#2211-state-dynamics}
 
 Используется: **007-deadline-states** — UML-автомат жизненного цикла дедлайна (уточняет SysML-автомат SRS,
-рисунок 10) и **015-reminder-states** — автомат напоминания в outbox.
+рисунок 10).
 
 #### 2.2.12 Параллелизм {#2212-concurrency}
 
@@ -462,12 +463,14 @@ pull request и отражаются в «Истории изменений».
 
   ![Последовательность создания дедлайна](../uml/images/sequence-create-deadline.png)
 
-  *Рисунок 8 — `sd create_deadline`. Модель:
-  [`../uml/models/sequence-create-deadline.puml`](../uml/models/sequence-create-deadline.puml)*
+  *Рисунок 8 — `sd create_deadline`, лист формата А3 с рамкой и основной надписью. Модель:
+  [`../uml/models/sequence-create-deadline.drawio`](../uml/models/sequence-create-deadline.drawio), текстовое
+  описание — [`../uml/models/sequence-create-deadline.puml`](../uml/models/sequence-create-deadline.puml)*
 
-  Активность повторяет поток событий UC-03/UC-04: дорожки «Студент» и «Система», цикл добавления до 5
-  контрольных точек, возврат к форме при ошибках (BR-02, BR-03), параллельные сохранение и расчёт начального
-  уровня (fork/join). Последовательность показывает те же шаги на уровне модулей: `DeadlineController` (web) →
+  Активность повторяет поток событий UC-03/UC-04 и оформлена символами ГОСТ 19.701-90 (терминаторы, процесс,
+  решение, предопределённый процесс, параллельные действия, комментарий): дорожки «Студент» и «Система», цикл
+  добавления до 5 контрольных точек, возврат к форме при ошибках (BR-02, BR-03), параллельные сохранение и
+  расчёт начального уровня. Последовательность показывает те же шаги на уровне модулей: `DeadlineController` (web) →
   `DeadlineService` (deadline) → `EscalationPolicy.levelFor` (escalation) → `DeadlineRepository`; ошибки
   проверки — 422, планирование напоминаний — фрагмент `ref` (005, итерация I3), ограничение длительности
   `{≤ 1 с}` (SUP-P2). Второй сценарий — `PUT /deadlines/{id}` с изменённым сроком: `DueDateLockedException` →
@@ -478,42 +481,19 @@ pull request и отражаются в «Истории изменений».
 
 - **ID:** 014-postponement
 - **Title:** Перенос срока личного и группового дедлайна
-- **Viewpoint:** Algorithm, Interaction
+- **Viewpoint:** Algorithm
 - **Representation:** ![Активность переноса срока](../uml/images/activity-postponement.png)
 
   *Рисунок 9 — `act` «Перенос срока дедлайна». Модель:
   [`../uml/models/activity-postponement.puml`](../uml/models/activity-postponement.puml)*
 
-  ![Последовательность переноса срока](../uml/images/sequence-postponement.png)
-
-  *Рисунок 10 — `sd request_postponement`. Модель:
-  [`../uml/models/sequence-postponement.puml`](../uml/models/sequence-postponement.puml)*
-
   Три дорожки: Студент, Система, Староста. Проверка причины (BR-04) возвращает к вводу; личный дедлайн
   переносится сразу при `postponeCount < 2` (BR-05) с записью в историю (UC-08, BR-07) и пересчётом уровня,
-  иначе — отказ; групповой создаёт `PostponementRequest` со статусом PENDING и сигнал старосте, решение
-  которого принимается асинхронно (BR-06). На последовательности ветки — фрагмент `alt`, решение старосты —
-  второй сеанс `POST /group/postponements/{rid}/decision` с фрагментом `opt [approve]`; уведомления —
-  асинхронные сообщения `NotificationApi`.
+  иначе — отказ; групповой создаёт запрос переноса со статусом PENDING и уведомление старосте, решение
+  которого принимается асинхронно (BR-06): одобрение записывает изменение срока от имени старосты, отклонение
+  только меняет статус запроса, в обоих случаях студент уведомляется. Схема оформлена символами ГОСТ 19.701-90.
 - **More Information:** REQ-FUNC-009, 011; модель данных — 003 (`postponement_request`, `due_date_change`);
   ADR-0006.
-
-### 015-reminder-states
-
-- **ID:** 015-reminder-states
-- **Title:** Жизненный цикл напоминания в outbox
-- **Viewpoint:** State Dynamics
-- **Representation:** ![Состояния напоминания](../uml/images/state-reminder.png)
-
-  *Рисунок 11 — `stm Reminder`. Модель: [`../uml/models/state-reminder.puml`](../uml/models/state-reminder.puml)*
-
-  Напоминание создаётся в Pending вставкой с `ON CONFLICT DO NOTHING` (BR-14); в тихие часы ниже уровня
-  «Критично» уходит в Deferred (BR-12); без согласия контрольного лица — Skipped; при выполнении дедлайна —
-  Cancelled. Обработчик outbox переводит его в Sending, затем в Sent или, при ошибке, в Retrying с паузой
-  1/5/25 мин; после третьей неудачи — Failed, а критичное напоминание Telegram порождает напоминание по e-mail
-  (BR-13). Хранимые значения `reminder.status` — PENDING, SENT, FAILED, SKIPPED; остальные состояния
-  вычисляются.
-- **More Information:** REQ-FUNC-006, 015; REQ-REL-001…003; уточняет 005 и 008; ADR-0004.
 
 ---
 
@@ -562,7 +542,7 @@ pull request и отражаются в «Истории изменений».
 - **Options:** UML 2.5 в PlantUML; SysML v2 для поведения; draw.io / StarUML; Mermaid.
 - **Outcome:** «UML в PlantUML», потому что даёт стандартные поведенческие диаграммы в текстовом виде для ревью; диаграммы
   строятся по цепочке глоссарий → прецеденты → активность → состояния → последовательность.
-- **More Information:** [`../adr/0006-uml-behaviour-models-plantuml.md`](../adr/0006-uml-behaviour-models-plantuml.md); 007, 012–015.
+- **More Information:** [`../adr/0006-uml-behaviour-models-plantuml.md`](../adr/0006-uml-behaviour-models-plantuml.md); 007, 012–014.
 
 ---
 
@@ -611,8 +591,7 @@ pull request и отражаются в «Истории изменений».
 | [../uml/use-case-model.md](../uml/use-case-model.md) | актёры, связи, потоки событий UC-01…UC-17 | все | 012 |
 | [../uml/models/use-cases.puml](../uml/models/use-cases.puml) | диаграмма прецедентов | все | 012 |
 | [../uml/models/activity-create-deadline.puml](../uml/models/activity-create-deadline.puml) | активность «Создание личного дедлайна» | UC-03, UC-04 | 013 |
-| [../uml/models/sequence-create-deadline.puml](../uml/models/sequence-create-deadline.puml) | последовательность `create_deadline` | UC-03 | 013 |
+| [../uml/models/sequence-create-deadline.drawio](../uml/models/sequence-create-deadline.drawio) | последовательность `create_deadline`: лист А3 с рамкой и основной надписью (draw.io) | UC-03 | 013 |
+| [../uml/models/sequence-create-deadline.puml](../uml/models/sequence-create-deadline.puml) | текстовое описание той же последовательности | UC-03 | 013 |
 | [../uml/models/activity-postponement.puml](../uml/models/activity-postponement.puml) | активность «Перенос срока» | UC-07, UC-08, UC-13 | 014 |
-| [../uml/models/sequence-postponement.puml](../uml/models/sequence-postponement.puml) | последовательность `request_postponement` | UC-07, UC-08, UC-13 | 014 |
 | [../uml/models/state-deadline.puml](../uml/models/state-deadline.puml) | автомат жизненного цикла дедлайна | UC-03, UC-06, UC-07, UC-15 | 007 |
-| [../uml/models/state-reminder.puml](../uml/models/state-reminder.puml) | автомат напоминания в outbox | UC-16, UC-17 | 015 |

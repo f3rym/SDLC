@@ -23,15 +23,15 @@
 | BR-03 | Контрольных точек не больше 5, каждая не позже срока дедлайна | REQ-FUNC-018 | UC-04; `activity-create-deadline` | `DeadlineService.validateCheckpoints` |
 | BR-04 | Причина переноса обязательна, 10–500 символов | REQ-FUNC-009 | UC-07; `activity-postponement` | `PostponementForm` |
 | BR-05 | Личный дедлайн переносится не более 2 раз, перенос применяется сразу | REQ-FUNC-009 | UC-07; `activity-postponement` | `PostponementService.PERSONAL_LIMIT` |
-| BR-06 | Перенос группового дедлайна применяется только после одобрения старостой своей группы | REQ-FUNC-009, REQ-FUNC-011 | UC-13; `activity-postponement`, `sequence-postponement` | `PostponementService.decide` |
+| BR-06 | Перенос группового дедлайна применяется только после одобрения старостой своей группы | REQ-FUNC-009, REQ-FUNC-011 | UC-13; `activity-postponement` | `PostponementService.decide` |
 | BR-07 | Каждое изменение срока записывается в историю: дата, старое и новое значение, автор, причина | REQ-FUNC-004, BG-4 | UC-08 | `DueDateChange` |
 | BR-08 | Уровень определяется по оставшемуся времени до цели эскалации: > 168 ч — Норма, ≤ 168 — Внимание, ≤ 72 — Срочно, ≤ 24 — Критично, ≤ 0 — Просрочен | REQ-FUNC-005, REQ-FUNC-018 | `state-deadline` | `EscalationPolicy.levelFor` |
 | BR-09 | Уровень «Эскалация»: «Критично» и 12 ч без отметки прогресса при согласии контрольного лица; уведомление — один раз на цель | REQ-FUNC-007, REQ-SEC-004 | UC-17; `state-deadline` | `EscalationPolicy.levelFor` |
 | BR-10 | Отметку «Выполнен» можно отменить в течение 24 ч; после отмены уровень пересчитывается заново | REQ-FUNC-008 | UC-06; `state-deadline` | `DeadlineService.undoDone` |
 | BR-11 | Выполненный дедлайн через 30 дней переходит в архив | REQ-FUNC-008 | `state-deadline` | `Deadline.archived` |
-| BR-12 | В тихие часы напоминания откладываются до их окончания, кроме уровня «Критично» | REQ-FUNC-015 | `state-reminder` | `notification` (I3) |
-| BR-13 | Неудачная доставка повторяется до 3 раз через 1, 5 и 25 мин; после 3 неудач Telegram критичное напоминание уходит на e-mail | REQ-REL-001, REQ-REL-003 | `state-reminder` | `notification` (I3) |
-| BR-14 | Одно напоминание доставляется по одному каналу не более одного раза | REQ-REL-002 | `state-reminder` | уникальный ключ `reminder` |
+| BR-12 | В тихие часы напоминания откладываются до их окончания, кроме уровня «Критично» | REQ-FUNC-015 | UC-16 | `notification` (I3) |
+| BR-13 | Неудачная доставка повторяется до 3 раз через 1, 5 и 25 мин; после 3 неудач Telegram критичное напоминание уходит на e-mail | REQ-REL-001, REQ-REL-003 | UC-16 | `notification` (I3) |
+| BR-14 | Одно напоминание доставляется по одному каналу не более одного раза | REQ-REL-002 | UC-16 | уникальный ключ `reminder` |
 | BR-15 | Пользователь видит и изменяет только свои дедлайны; функции старосты — только роль GroupHead своей группы | REQ-SEC-003 | все прецеденты | `DeadlineService.requireOwner`, `SecurityConfig` |
 | BR-16 | После 5 неудачных попыток входа подряд вход для e-mail блокируется на 15 минут | REQ-SEC-002 | UC-02 | `LoginAttemptService` |
 
