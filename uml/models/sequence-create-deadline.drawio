@@ -519,7 +519,7 @@
                 <mxCell id="c57" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=3.94;" value="" vertex="1">
                     <mxGeometry height="55.12" width="275.59" x="78.74" y="19.69" as="geometry" />
                 </mxCell>
-                <mxCell id="c58" parent="1" style="text;html=1;whiteSpace=wrap;fontFamily=Arial;fontStyle=2;fontSize=19.2;fontColor=#000000;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;rotation=180;" value="БГУИР ЛР 6-05-0611-05 108 ПД" vertex="1">
+                <mxCell id="c58" parent="1" style="text;html=1;whiteSpace=nowrap;fontFamily=Arial;fontStyle=2;fontSize=15.5;fontColor=#000000;align=center;verticalAlign=middle;spacing=0;spacingLeft=0;spacingRight=0;rotation=180;" value="БГУИР ЛР 6-05-0611-05 108 ПД" vertex="1">
                     <mxGeometry height="55.12" width="275.59" x="78.74" y="19.69" as="geometry" />
                 </mxCell>
             </root>
