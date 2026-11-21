@@ -20,7 +20,6 @@ else данные корректны
   C -> DS : create(form, owner)
   activate DS
   DS -> DS : validateCheckpoints(form) (BR-03)
-  create D
   DS -> D : <<create>>
   DS -> EP : levelFor(deadline, checkpoints, now)
   activate EP
@@ -33,13 +32,11 @@ else данные корректны
   DB --> R : id
   R --> DS : deadline
   deactivate R
-  ref over DS, R : Запланировать напоминания (SDD 005, I3)
   DS --> C : deadline.id
   deactivate DS
   C --> S : 302 /deadlines/{id}
 end
 deactivate C
-note over S, C : {≤ 1 с} от отправки формы до карточки (SUP-P2)
 
 == Попытка изменить срок напрямую (BR-01) ==
 S -> C : PUT /deadlines/{id} (dueAt изменён)
