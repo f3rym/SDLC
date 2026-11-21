@@ -75,3 +75,6 @@ SDD: представления 005-reminder-delivery, 006-escalation-algorithm,
 
 Модель поведения (ADR-0006): запуск планировщика — актёр «Таймер» и прецедент UC-15, сигнал `tick` на
 `uml/images/state-deadline.png`; отправка напоминаний — прецедент UC-16.
+
+Модель статической структуры (ADR-0007): компоненты `:Scheduler` и `:Notification`, соединённые интерфейсом
+`ReminderApi`, на `uml/images/component-diagram.png`; библиотека `shedlock` — артефакт в `deadlineguard.jar`.

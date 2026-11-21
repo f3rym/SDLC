@@ -73,3 +73,7 @@ SDD: представления 002-modules, 009-deployment. Пересмотр�
 
 Модель поведения (ADR-0006): на диаграммах последовательности `uml/images/sequence-*.png` вызовы идут только
 через интерфейсы модулей — `web` → `deadline` → `escalation`, уведомления — через `NotificationApi`.
+
+Модель статической структуры (ADR-0007): модули — компоненты подсистемы DeadlineGuard на
+`uml/images/component-diagram.png`; независимость `escalation` видна на `uml/images/class-diagram.png` — интерфейсы
+`EscalationSubject` и `Milestone` объявлены в `escalation`, а реализуют их классы `deadline`.

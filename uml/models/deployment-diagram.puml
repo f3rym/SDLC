@@ -1,0 +1,53 @@
+@startuml deployment-diagram
+' Диаграмма развёртывания DeadlineGuard 1.0 (рисунок images/deployment-diagram.png, исходник deployment-diagram.drawio)
+skinparam monochrome true
+
+node "Устройство пользователя" <<device>> as Client {
+  node "Веб-браузер" <<executionEnvironment>> as Browser
+}
+
+node "VPS: Ubuntu 22.04, 1 vCPU, 1 ГБ ОЗУ" <<device>> as Vps {
+  node "Docker Engine + Docker Compose" <<executionEnvironment>> as Docker {
+    node "proxy : caddy:2" <<container>> as Proxy
+    node "app : eclipse-temurin:21-jre" <<container>> as App {
+      artifact "deadlineguard.jar" <<artifact>> as Jar {
+        folder "BOOT-INF/classes" {
+          artifact "application.yml" <<file>>
+          folder "db/migration" {
+            artifact "V1__init.sql" <<file>>
+          }
+        }
+        folder "BOOT-INF/lib" {
+          artifact "spring-boot-*.jar" <<library>>
+          artifact "postgresql-42.jar" <<library>>
+          artifact "thymeleaf-3.jar" <<library>>
+          artifact "shedlock-5.jar" <<library>>
+        }
+      }
+    }
+    node "db : postgres:16" <<container>> as Db {
+      artifact "pgdata" <<volume>>
+    }
+    node "backup : cron + pg_dump" <<container>> as Backup
+    artifact "docker-compose.yml" <<file>>
+    artifact ".env" <<file>>
+  }
+}
+
+node "SMTP-сервер" <<device>> as Smtp
+node "Telegram Bot API" <<device>> as Telegram
+node "GitHub: ghcr.io" <<device>> as Registry {
+  artifact "образ deadlineguard:1.0" <<artifact>> as Image
+}
+
+component "DeadlineGuard" <<subsystem>> as Subsystem
+
+Client -- Proxy : <<HTTPS>> :443
+Proxy -- App : <<HTTP>> :8080
+App -- Db : <<JDBC>> :5432
+Backup -- Db : <<pg_dump>>
+App -- Smtp : <<SMTP + STARTTLS>> :587
+App -- Telegram : <<HTTPS>> long polling
+Registry ..> Vps : <<deploy>> docker pull
+Jar ..> Subsystem : <<manifest>>
+@enduml

@@ -67,3 +67,6 @@ SDD: представление 003-data-model. Связано с ADR-0004.
 
 Модель поведения (ADR-0006): сохранение дедлайна — сообщения 10–13 диаграммы последовательности
 `uml/images/sequence-create-deadline.png`; запись изменения срока (UC-08) выполняется одной транзакцией.
+
+Модель статической структуры (ADR-0007): узел `db : postgres:16` с томом `pgdata` и путь «JDBC» :5432 на
+`uml/images/deployment-diagram.png`; порт JDBC подсистемы на `uml/images/component-diagram.png`.

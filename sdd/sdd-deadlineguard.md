@@ -2,13 +2,13 @@
 
 Для DeadlineGuard — веб-приложения «Трекер дедлайнов для студентов»
 
-Версия 0.4
+Версия 0.5
 
 Подготовил Драко М. Д., гр. 450501
 
 БГУИР, факультет КСиС, кафедра ЭВМ
 
-14.11.2026
+21.11.2026
 
 ## Оглавление
 
@@ -35,6 +35,7 @@
 | Драко М. Д. | 24.10.2026 | По итогам согласования плана: Telegram через long polling (ADR-0005), контрольные точки (REQ-FUNC-018) в модели данных и алгоритме эскалации, импорт только .ics, сводка группы исключена из 1.0 | 0.2 |
 | Драко М. Д. | 09.11.2026 | Модель динамического поведения на UML (ЛР5): представления 012–015, UML-автомат дедлайна в 007, уточнение условия «Эскалация» в 006, ADR-0006, приложение В | 0.3 |
 | Драко М. Д. | 14.11.2026 | Диаграммы активности оформлены символами ГОСТ 19.701-90; диаграмма последовательности «Создание дедлайна» вынесена на лист А3 с основной надписью; автомат напоминания (015) и последовательность переноса срока исключены | 0.4 |
+| Драко М. Д. | 21.11.2026 | Модель статической структуры на UML (ЛР6): диаграмма классов (015), диаграмма компонентов (016), диаграмма развёртывания с артефактами (017), ADR-0007, приложение Г | 0.5 |
 
 ---
 
@@ -92,6 +93,7 @@ SDD — руководство для команды разработки (middl
 | OMG SysML v2.0 | 2025 | omg.org/spec/SysML | справочная |
 | Модели SysML v2 дизайна | 0.2 | `sdd/models/*.sysml` | справочная |
 | Модель поведения UML: глоссарий, дополнительные спецификации, прецеденты, диаграммы | 1.0, 09.11.2026 | `uml/` | нормативная |
+| Модель статической структуры UML: диаграммы классов, компонентов и развёртывания | 1.0, 21.11.2026 | `uml/models`, `uml/images` | нормативная |
 | OMG UML 2.5.1 | 2017 | omg.org/spec/UML | справочная |
 
 ### 1.5 Обзор документа {#15-document-overview}
@@ -100,7 +102,8 @@ SDD — руководство для команды разработки (middl
 идентификаторами `NNN-название` и ссылками на требования SRS и ADR, раздел 4 — краткое изложение решений (полные
 записи — в `adr/`), раздел 5 — матрица трассировки «функция плана → представление → требование». Структурные
 диаграммы выполнены на SysML v2 (тексты — `sdd/models`, изображения — `sdd/images`), поведенческие — на UML 2.5
-в нотации PlantUML (тексты — `uml/models`, изображения — `uml/images`, ADR-0006). Изменения вносятся через
+в нотации PlantUML (тексты — `uml/models`, изображения — `uml/images`, ADR-0006). Статическая структура
+уточнена диаграммами классов, компонентов и развёртывания UML (представления 015–017, ADR-0007). Изменения вносятся через
 pull request и отражаются в «Истории изменений».
 
 ---
@@ -123,6 +126,7 @@ pull request и отражаются в «Истории изменений».
 
 Язык структурных представлений — SysML v2 (текстовая нотация в `sdd/models`, графическая — PNG), поведенческих
 (012–014 и UML-автомат в 007) — UML 2.5 в PlantUML (`uml/models`, ADR-0006); дополнительно таблицы и псевдокод.
+Структура на уровне классов, компонентов и артефактов — UML 2.5 (015–017, ADR-0007).
 Термины модели — `uml/glossary.md`, бизнес-правила `BR-NN` — `uml/supplementary-specification.md`.
 
 #### 2.2.1 Контекст {#221-context}
@@ -132,12 +136,13 @@ pull request и отражаются в «Истории изменений».
 
 #### 2.2.2 Композиция {#222-composition}
 
-Используется: **002-modules** — модули монолита и адаптеры внешних сервисов (SysML v2 interconnection view).
+Используется: **002-modules** — модули монолита и адаптеры внешних сервисов (SysML v2 interconnection view) и
+**016-components** — диаграмма компонентов UML с предоставляемыми и требуемыми интерфейсами и портами.
 
 #### 2.2.3 Логическое представление {#223-logical}
 
-Не выделяется отдельно: основные типы совпадают с сущностями представления 003 и портами модулей 002.
-Классы уточняются в коде (доменные классы модулей `deadline` и `escalation`).
+Используется: **015-class-model** — диаграмма классов UML модулей `deadline` и `escalation` и граничных классов
+соседних модулей: атрибуты, операции, связи и кратности.
 
 #### 2.2.4 Физическое представление {#224-physical}
 
@@ -187,7 +192,8 @@ pull request и отражаются в «Истории изменений».
 
 #### 2.2.14 Развёртывание {#2214-deployment}
 
-Используется: **009-deployment** — контейнеры на VPS и связи с внешними сервисами.
+Используется: **009-deployment** — контейнеры на VPS и связи с внешними сервисами и **017-deployment-uml** —
+диаграмма развёртывания UML с узлами, средами выполнения, артефактами и манифестацией.
 
 #### 2.2.15 Ресурсы {#2215-resources}
 
@@ -495,6 +501,94 @@ pull request и отражаются в «Истории изменений».
 - **More Information:** REQ-FUNC-009, 011; модель данных — 003 (`postponement_request`, `due_date_change`);
   ADR-0006.
 
+### 015-class-model
+
+- **ID:** 015-class-model
+- **Title:** Диаграмма классов
+- **Viewpoint:** Logical
+- **Representation:** ![Диаграмма классов](../uml/images/class-diagram.png)
+
+  *Рисунок 10 — диаграмма классов DeadlineGuard, лист формата А3 с рамкой и основной надписью. Модель:
+  [`../uml/models/class-diagram.drawio`](../uml/models/class-diagram.drawio), текстовое описание —
+  [`../uml/models/class-diagram.puml`](../uml/models/class-diagram.puml)*
+
+  Имена классов записаны с пакетом, пакет равен модулю 002. Модуль `deadline`: сущности `Deadline`, `Checkpoint`,
+  `DueDateChange`, `PostponementRequest`, перечисления `WorkType` и `RequestStatus`, сервисы `DeadlineService` и
+  `PostponementService`, интерфейс хранилища `DeadlineRepository`, исключения `DueDateLockedException` и
+  `LimitExceededException` с общим предком `DomainException`. Модуль `escalation`: класс `EscalationPolicy`,
+  интерфейсы `EscalationSubject` и `Milestone`, перечисление `Level`. Граничные классы: `security::AppUser`,
+  `group::StudyGroup`, `group::GroupDeadline`, `web::DeadlineController`, `notification::NotificationApi`.
+
+  | Связь | Классы | Смысл |
+  |-------|--------|-------|
+  | композиция | `Deadline` ◆— `Checkpoint` (0..5), `Deadline` ◆— `DueDateChange` (*) | контрольные точки и история срока не существуют без дедлайна (BR-03, BR-07) |
+  | агрегация | `StudyGroup` ◇— `AppUser` (*), `StudyGroup` ◇— `GroupDeadline` (*) | группа объединяет студентов и групповые дедлайны |
+  | ассоциация | `Deadline` → `AppUser` (owner 1), `PostponementRequest` → `Deadline` (1), `DeadlineService` → `DeadlineRepository`, `EscalationPolicy` | навигация и кратности по модели данных 003 |
+  | реализация | `Deadline` ⇢ `EscalationSubject`, `Checkpoint` ⇢ `Milestone` | зависимость направлена от `deadline` к `escalation` (ADR-0001) |
+  | зависимость | `EscalationPolicy` «use» интерфейсы и `Level`; сервисы «create» сущности, «throw» исключения | использование без хранения ссылки |
+  | обобщение | `DueDateLockedException`, `LimitExceededException` —▷ `DomainException` | общая обработка ошибок предметной области (HTTP 409, 422) |
+
+  Операции взяты из сообщений диаграммы последовательности (013) и событий автомата состояний (007):
+  `DeadlineService.create`, `update`, `EscalationPolicy.levelFor`, `Deadline.markProgress`, `markDone`, `undoDone`,
+  `postpone`. Статические константы `EscalationPolicy` — пороги 168, 72, 24 и 12 ч (BR-08, BR-09),
+  `PostponementService.PERSONAL_LIMIT = 2` — лимит переносов (BR-05).
+- **More Information:** REQ-FUNC-002, 004, 005, 007…009, 018; REQ-MAINT-001; модель данных — 003; ADR-0001, ADR-0007.
+
+### 016-components
+
+- **ID:** 016-components
+- **Title:** Диаграмма компонентов
+- **Viewpoint:** Composition, Structure, Dependency, Interface
+- **Representation:** ![Диаграмма компонентов](../uml/images/component-diagram.png)
+
+  *Рисунок 11 — `«subsystem» DeadlineGuard` с внутренней структурой. Модель:
+  [`../uml/models/component-diagram.drawio`](../uml/models/component-diagram.drawio), текст —
+  [`../uml/models/component-diagram.puml`](../uml/models/component-diagram.puml)*
+
+  | Компонент | Предоставляет | Требует |
+  |-----------|---------------|---------|
+  | `:Web` | WebUI (порт HTTPS подсистемы, «delegate») | `DeadlineApi`, `GroupApi`, `AuthApi`, `ICalApi` |
+  | `:Security` | `AuthApi` | JDBC |
+  | `:Deadline` | `DeadlineApi` | `EscalationPolicyApi`, JDBC |
+  | `:Group` | `GroupApi` | `DeadlineApi`, JDBC |
+  | `:Escalation` | `EscalationPolicyApi` | — |
+  | `:Scheduler` | — | `EscalationPolicyApi`, `ReminderApi`, JDBC |
+  | `:Notification` | `ReminderApi` | `ChannelSender`, JDBC |
+  | `:SmtpSender`, `:TelegramAdapter` | `ChannelSender` | SMTP, Bot API (порты подсистемы, «delegate») |
+  | `:ICal` | `ICalApi` | — |
+  | `:Ops` | Actuator (порт подсистемы, «delegate») | — |
+
+  Сборочные соединители «шар–гнездо» связывают требуемый интерфейс одного компонента с предоставляемым
+  интерфейсом другого; порты подсистемы связывают её с окружением: браузером, SMTP-сервером, Telegram Bot API и
+  PostgreSQL. Диаграмма уточняет 002: те же модули и интерфейсы в нотации UML 2.5.
+- **More Information:** REQ-MAINT-001, REQ-INT-005, REQ-REL-003; ADR-0001, ADR-0004, ADR-0005, ADR-0007.
+
+### 017-deployment-uml
+
+- **ID:** 017-deployment-uml
+- **Title:** Диаграмма развёртывания
+- **Viewpoint:** Deployment, Physical
+- **Representation:** ![Диаграмма развёртывания](../uml/images/deployment-diagram.png)
+
+  *Рисунок 12 — узлы, артефакты и манифестация. Модель:
+  [`../uml/models/deployment-diagram.drawio`](../uml/models/deployment-diagram.drawio), текст —
+  [`../uml/models/deployment-diagram.puml`](../uml/models/deployment-diagram.puml)*
+
+  | Узел | Стереотип | Содержимое | Связи |
+  |------|-----------|------------|-------|
+  | Устройство пользователя | «device» | среда выполнения «Веб-браузер» | «HTTPS» :443 → `proxy` |
+  | VPS | «device» | среда выполнения Docker Engine + Docker Compose; файлы `docker-compose.yml`, `.env` | — |
+  | `proxy` | «container» | Caddy 2, сертификат Let's Encrypt | «HTTP» :8080 → `app` |
+  | `app` | «container» | артефакт `deadlineguard.jar` (классы, `application.yml`, миграции Flyway, библиотеки) | «JDBC» :5432 → `db`; SMTP :587; HTTPS к Telegram |
+  | `db` | «container» | PostgreSQL 16, том `pgdata` | — |
+  | `backup` | «container» | cron + `pg_dump` | «pg_dump» → `db` |
+  | SMTP-сервер, Telegram Bot API | «device» | внешние сервисы | только исходящие соединения от `app` (ADR-0005) |
+  | GitHub: ghcr.io | «device» | образ `deadlineguard:1.0` | «deploy» docker pull → VPS |
+
+  Зависимость «manifest» от `deadlineguard.jar` к подсистеме DeadlineGuard показывает, что артефакт физически
+  реализует компоненты диаграммы 016. Диаграмма уточняет 009 и согласована с ресурсами 010.
+- **More Information:** REQ-INST-001/002, REQ-BUILD-001/002, REQ-PORT-001, REQ-AVAIL-002; ADR-0001, ADR-0003, ADR-0005, ADR-0007.
+
 ---
 
 ## 4. Решения {#4-decisions}
@@ -543,6 +637,13 @@ pull request и отражаются в «Истории изменений».
 - **Outcome:** «UML в PlantUML», потому что даёт стандартные поведенческие диаграммы в текстовом виде для ревью; диаграммы
   строятся по цепочке глоссарий → прецеденты → активность → состояния → последовательность.
 - **More Information:** [`../adr/0006-uml-behaviour-models-plantuml.md`](../adr/0006-uml-behaviour-models-plantuml.md); 007, 012–014.
+
+- **ID:** 0007-uml-static-structure-models
+- **Title:** Модель статической структуры на UML: классы, компоненты, развёртывание
+- **Context:** разработчикам нужна структура на уровне классов до реализации I2–I3; три диаграммы должны быть согласованы между собой и с моделью поведения.
+- **Options:** три диаграммы UML с правилами трассировки; только SysML v2; диаграмма из кода; одна общая диаграмма.
+- **Outcome:** «три диаграммы UML», потому что каждая отвечает на свой вопрос, а связь держится на правиле «пакет класса = компонент = модуль SDD 002».
+- **More Information:** [`../adr/0007-uml-static-structure-models.md`](../adr/0007-uml-static-structure-models.md); 015–017.
 
 ---
 
@@ -595,3 +696,12 @@ pull request и отражаются в «Истории изменений».
 | [../uml/models/sequence-create-deadline.puml](../uml/models/sequence-create-deadline.puml) | текстовое описание той же последовательности | UC-03 | 013 |
 | [../uml/models/activity-postponement.puml](../uml/models/activity-postponement.puml) | активность «Перенос срока» | UC-07, UC-08, UC-13 | 014 |
 | [../uml/models/state-deadline.puml](../uml/models/state-deadline.puml) | автомат жизненного цикла дедлайна | UC-03, UC-06, UC-07, UC-15 | 007 |
+
+**Приложение Г. Модель статической структуры UML (ЛР6)**
+
+| Файл | Содержание | Представление |
+|------|------------|---------------|
+| [../uml/models/class-diagram.drawio](../uml/models/class-diagram.drawio) | диаграмма классов: лист А3 с рамкой и основной надписью (draw.io) | 015 |
+| [../uml/models/class-diagram.puml](../uml/models/class-diagram.puml) | текстовое описание диаграммы классов | 015 |
+| [../uml/models/component-diagram.drawio](../uml/models/component-diagram.drawio), [.puml](../uml/models/component-diagram.puml) | диаграмма компонентов: подсистема, компоненты, интерфейсы, порты | 016 |
+| [../uml/models/deployment-diagram.drawio](../uml/models/deployment-diagram.drawio), [.puml](../uml/models/deployment-diagram.puml) | диаграмма развёртывания: узлы, артефакты, манифестация | 017 |

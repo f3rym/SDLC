@@ -63,3 +63,7 @@ Telegram (F-08) — 18 ч, из них 4 ч — webhook с публичным HT
 
 Модель поведения (ADR-0006): Telegram Bot API — вспомогательный актёр прецедента UC-16
 (`uml/images/use-cases.png`); переход в запасной канал e-mail описан в альтернативном потоке А2 этого прецедента.
+
+Модель статической структуры (ADR-0007): компонент `:TelegramAdapter` и порт Bot API на
+`uml/images/component-diagram.png`; путь «HTTPS» long polling от `app` к Telegram Bot API — только исходящий — на
+`uml/images/deployment-diagram.png`.

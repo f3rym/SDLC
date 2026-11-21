@@ -1,0 +1,79 @@
+@startuml component-diagram
+' Диаграмма компонентов DeadlineGuard 1.0 (рисунок images/component-diagram.png, исходник component-diagram.drawio)
+skinparam monochrome true
+skinparam componentStyle uml2
+left to right direction
+
+interface "WebUI (HTTPS)" as WebUI
+interface "Actuator (метрики)" as Actuator
+component "SMTP-сервер" as SmtpServer
+component "Telegram Bot API" as TelegramApi
+database "PostgreSQL 16" as Pg
+
+component "DeadlineGuard" <<subsystem>> {
+  portin " " as pHttp
+  portin " " as pOps
+  portout " " as pSmtp
+  portout " " as pTg
+  portout " " as pJdbc
+
+  component ":Web" as Web
+  component ":Security" as Security
+  component ":Deadline" as Deadline
+  component ":Group" as Group
+  component ":Escalation" as Escalation
+  component ":Scheduler" as Scheduler
+  component ":Notification" as Notification
+  component ":ICal" as ICal
+  component ":Ops" as Ops
+  component ":SmtpSender" as SmtpSender
+  component ":TelegramAdapter" as TelegramAdapter
+
+  interface DeadlineApi
+  interface GroupApi
+  interface AuthApi
+  interface ICalApi
+  interface EscalationPolicyApi
+  interface ReminderApi
+  interface ChannelSender
+
+  ' предоставляемые интерфейсы (шар)
+  Deadline - DeadlineApi
+  Group - GroupApi
+  Security - AuthApi
+  ICal - ICalApi
+  Escalation - EscalationPolicyApi
+  Notification - ReminderApi
+  SmtpSender - ChannelSender
+  TelegramAdapter - ChannelSender
+
+  ' требуемые интерфейсы (гнездо) — сборочные соединители
+  Web --( DeadlineApi
+  Web --( GroupApi
+  Web --( AuthApi
+  Web --( ICalApi
+  Group --( DeadlineApi
+  Deadline --( EscalationPolicyApi
+  Scheduler --( EscalationPolicyApi
+  Scheduler --( ReminderApi
+  Notification --( ChannelSender
+
+  ' делегирование портов подсистемы
+  pHttp --> Web : <<delegate>>
+  pOps --> Ops : <<delegate>>
+  SmtpSender --> pSmtp : <<delegate>>
+  TelegramAdapter --> pTg : <<delegate>>
+}
+
+WebUI - pHttp
+Actuator - pOps
+pSmtp --( SmtpServer : SMTP
+pTg --( TelegramApi : Bot API
+pJdbc --( Pg : JDBC
+
+note bottom of Pg
+  Security, Deadline, Group, Scheduler и Notification
+  работают с БД через порт JDBC (Spring Data JPA).
+  Escalation не имеет зависимостей.
+end note
+@enduml

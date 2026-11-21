@@ -1,0 +1,203 @@
+@startuml class-diagram
+' Диаграмма классов DeadlineGuard 1.0: текстовое описание листа А3 class-diagram.drawio
+' (изображение — images/class-diagram.png). Имена классов даны с пакетом — модулем из SDD 002-modules.
+skinparam monochrome true
+skinparam classAttributeIconSize 0
+hide circle
+
+package security {
+  class AppUser {
+    - id: Long
+    - email: String
+    - passwordHash: String
+    - role: Role
+    - emailVerified: boolean
+    - failedLogins: int
+    - lockedUntil: Instant [0..1]
+    + isLocked(now: Instant): boolean
+    + isGroupHead(): boolean
+  }
+  enum Role {
+    STUDENT
+    GROUP_HEAD
+    ADMIN
+  }
+}
+
+package group {
+  class StudyGroup {
+    - id: Long
+    - number: String
+    + addMember(student: AppUser)
+  }
+  class GroupDeadline {
+    - title: String
+    - subject: String
+    - dueAt: Instant
+    - icalUid: String [0..1]
+    + copyFor(student: AppUser): Deadline
+  }
+}
+
+package escalation {
+  interface EscalationSubject {
+    + getDueAt(): Instant
+    + getDoneAt(): Instant [0..1]
+    + getLastProgressAt(): Instant
+    + isBuddyConsentGranted(): boolean
+  }
+  interface Milestone {
+    + getDueAt(): Instant
+    + getDoneAt(): Instant [0..1]
+  }
+  class EscalationPolicy {
+    + {static} ATTENTION_HOURS: double = 168 {readOnly}
+    + {static} URGENT_HOURS: double = 72 {readOnly}
+    + {static} CRITICAL_HOURS: double = 24 {readOnly}
+    + {static} SILENCE_HOURS: double = 12 {readOnly}
+    + levelFor(deadline: EscalationSubject, checkpoints: Milestone [*], now: Instant): Level
+    + target(deadline: EscalationSubject, checkpoints: Milestone [*]): Instant
+    + hoursLeft(target: Instant, now: Instant): double
+    ~ byHoursLeft(hoursLeft: double): Level
+  }
+  enum Level {
+    NORMAL
+    ATTENTION
+    URGENT
+    CRITICAL
+    ESCALATED
+    OVERDUE
+    DONE
+  }
+}
+
+package deadline {
+  class Deadline {
+    - id: Long
+    - title: String
+    - subject: String
+    - workType: WorkType
+    - dueAt: Instant
+    - effortHours: int
+    - progress: int
+    - level: Level
+    - lastProgressAt: Instant
+    - postponeCount: int
+    - doneAt: Instant [0..1]
+    <<create>> + Deadline(owner: AppUser, title: String, dueAt: Instant)
+    + markProgress(percent: int, now: Instant)
+    + markDone(now: Instant)
+    + undoDone(now: Instant)
+    + postpone(newDueAt: Instant, reason: String, author: AppUser)
+    + addCheckpoint(title: String, dueAt: Instant): Checkpoint
+    + setLevel(level: Level)
+    + isGroup(): boolean
+  }
+  class Checkpoint {
+    - title: String
+    - dueAt: Instant
+    - position: int
+    - doneAt: Instant [0..1]
+    + markDone(now: Instant)
+  }
+  class DueDateChange {
+    - changedAt: Instant
+    - oldDueAt: Instant
+    - newDueAt: Instant
+    - reason: String
+  }
+  class PostponementRequest {
+    - newDueAt: Instant
+    - reason: String
+    - status: RequestStatus
+    - createdAt: Instant
+    - decidedAt: Instant [0..1]
+    + approve(head: AppUser, now: Instant)
+    + reject(head: AppUser, now: Instant)
+  }
+  enum WorkType {
+    LAB
+    COURSEWORK
+    TEST
+    ESSAY
+    EXAM
+    OTHER
+  }
+  enum RequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+  }
+  interface DeadlineRepository {
+    + findById(id: Long): Deadline [0..1]
+    + findByOwner(owner: AppUser): Deadline [*]
+    + findActive(limit: int): Deadline [*]
+    + save(deadline: Deadline): Deadline
+  }
+  class DeadlineService {
+    - deadlines: DeadlineRepository
+    - policy: EscalationPolicy
+    - clock: Clock
+    <<create>> + DeadlineService(deadlines, policy, clock)
+    + create(form: DeadlineForm, owner: AppUser): Deadline
+    + update(id: Long, form: DeadlineForm, owner: AppUser)
+    + markProgress(id: Long, percent: int, owner: AppUser)
+    + hotList(owner: AppUser): Deadline [0..5]
+    - requireOwner(deadline: Deadline, user: AppUser)
+  }
+  class PostponementService {
+    + {static} PERSONAL_LIMIT: int = 2 {readOnly}
+    - notifications: NotificationApi
+    + request(id: Long, newDueAt: Instant, reason: String)
+    + decide(requestId: Long, approve: boolean, head: AppUser)
+  }
+  abstract class DomainException
+  class DueDateLockedException
+  class LimitExceededException
+}
+
+package web {
+  class DeadlineController {
+    - service: DeadlineService
+    + create(form: DeadlineForm): String
+    + update(id: Long, form: DeadlineForm): String
+    + card(id: Long): String
+  }
+}
+
+package notification {
+  interface NotificationApi {
+    + notify(user: AppUser, text: String)
+  }
+}
+
+' реализация интерфейсов
+Deadline ..|> EscalationSubject
+Checkpoint ..|> Milestone
+' обобщение
+DueDateLockedException --|> DomainException
+LimitExceededException --|> DomainException
+' композиция и агрегация
+Deadline "1" *-- "0..5" Checkpoint : checkpoints
+Deadline "1" *-- "*" DueDateChange : history
+StudyGroup o-- "*" AppUser : members
+StudyGroup o-- "*" GroupDeadline
+' ассоциации
+Deadline "*" --> "1" AppUser : owner
+Deadline "*" --> "0..1" GroupDeadline
+PostponementRequest "*" --> "1" Deadline
+PostponementRequest --> "1" AppUser : requester
+PostponementRequest --> "0..1" AppUser : decidedBy
+AppUser --> "1" Role
+DeadlineService --> "1" DeadlineRepository : deadlines
+DeadlineService --> "1" EscalationPolicy : policy
+DeadlineController --> "1" DeadlineService : service
+' зависимости
+EscalationPolicy ..> EscalationSubject : <<use>>
+EscalationPolicy ..> Milestone : <<use>>
+EscalationPolicy ..> Level : <<use>>
+DeadlineService ..> Deadline : <<create>>
+PostponementService ..> PostponementRequest : <<create>>
+PostponementService ..> NotificationApi : <<use>>
+PostponementService ..> DomainException : <<throw>>
+@enduml
